@@ -1,12 +1,46 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule
+} from '@angular/forms';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  standalone: true,
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './app.html',
-  styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('array');
+
+  studentForm: FormGroup;
+
+  constructor(private fb: FormBuilder) {
+
+    this.studentForm = this.fb.group({
+      name: [''],
+
+      skills: this.fb.array([
+        this.fb.control('')
+      ])
+    });
+  }
+
+  get skills(): FormArray {
+    return this.studentForm.get('skills') as FormArray;
+  }
+
+  addSkill() {
+    this.skills.push(this.fb.control(''));
+  }
+
+  removeSkill(index: number) {
+    this.skills.removeAt(index);
+  }
+
+  submitForm() {
+    console.log(this.studentForm.value);
+  }
 }
